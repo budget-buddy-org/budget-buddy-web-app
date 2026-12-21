@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/**'
+      - '.node-version'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -21,4 +22,4 @@ permissions:
   packages: read
 jobs:
   image:
-    uses: budget-buddy-org/budget-buddy-workflows/.github/workflows/web-image-check.yml@aa3b68f9a553d900df2df09923b23d5f3b4c247a
+    uses: budget-buddy-org/budget-buddy-workflows/.github/workflows/web-image-check.yml@88ad008784c50dbf84fecd5a3c4ad0af0eaa4c32

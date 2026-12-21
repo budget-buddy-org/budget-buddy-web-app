@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.event.release.tag_name || github.ref }}
-      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/image-metadata@aa3b68f9a553d900df2df09923b23d5f3b4c247a
+      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/image-metadata@88ad008784c50dbf84fecd5a3c4ad0af0eaa4c32
         id: metadata
         with:
           version-file: package.json
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.prepare.outputs.source-sha }}
-      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/setup-container@aa3b68f9a553d900df2df09923b23d5f3b4c247a
+      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/setup-container@88ad008784c50dbf84fecd5a3c4ad0af0eaa4c32
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -85,7 +85,7 @@ jobs:
           IMAGE_REF: ${{ needs.prepare.outputs.image }}@${{ steps.build.outputs.digest }}
           PLATFORM: ${{ matrix.platform }}
         run: sh docker/smoke-test.sh
-      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/image-record@aa3b68f9a553d900df2df09923b23d5f3b4c247a
+      - uses: budget-buddy-org/budget-buddy-workflows/.github/actions/image-record@88ad008784c50dbf84fecd5a3c4ad0af0eaa4c32
         with:
           digest: ${{ steps.build.outputs.digest }}
           platform: ${{ matrix.platform }}
@@ -98,7 +98,7 @@ jobs:
       packages: write
       security-events: write
       id-token: write
-    uses: budget-buddy-org/budget-buddy-workflows/.github/workflows/publish-image.yml@aa3b68f9a553d900df2df09923b23d5f3b4c247a
+    uses: budget-buddy-org/budget-buddy-workflows/.github/workflows/publish-image.yml@88ad008784c50dbf84fecd5a3c4ad0af0eaa4c32
     with:
       version: ${{ needs.prepare.outputs.version }}
       source-sha: ${{ needs.prepare.outputs.source-sha }}

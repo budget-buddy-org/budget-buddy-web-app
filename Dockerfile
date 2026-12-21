@@ -19,7 +19,7 @@ FROM node:${NODE_VERSION}-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-# CI supplies both versions from the shared policy; local builds use packageManager.
+# CI reads .node-version and packageManager. Keep the local Node default in sync.
 ARG PNPM_VERSION
 RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
     version="${PNPM_VERSION:-$(node -p "require('/tmp/package.json').packageManager.split('@')[1].split('+')[0]")}" \
