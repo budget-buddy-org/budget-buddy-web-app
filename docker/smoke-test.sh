@@ -11,5 +11,22 @@ port=$(docker port web-smoke 80/tcp | awk -F: '{print $NF}')
 url="http://127.0.0.1:$port"
 curl --fail --retry 10 --retry-connrefused --retry-delay 1 "$url/" > /dev/null
 curl --fail --silent "$url/config.json" | jq -e '.VITE_API_URL == "https://api.example.test"'
+
+version=$(curl --fail --silent --show-error "$url/version.json" | jq -er '.version | strings')
+[ -n "$version" ]
+# Published builds are pulled by digest. Local PR images have no version label.
+case "$IMAGE_REF" in
+  *@sha256:*)
+    expected=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' web-smoke)
+    ;;
+  *)
+    expected=$(jq -er '.version' package.json)
+    ;;
+esac
+if [ "$version" != "$expected" ]; then
+  echo "Served version '$version' does not match expected version '$expected'" >&2
+  exit 1
+fi
+
 curl --fail --silent "$url/transactions" > /dev/null
 [ "$(docker exec web-smoke id -u)" != '0' ]
