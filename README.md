@@ -82,7 +82,7 @@ docker compose up --build
 
 `VITE_API_URL`, `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID`, and `VITE_OIDC_USER_MANAGEMENT_URL` are injected into the container at runtime — no need to rebuild the image when these values change.
 
-Publishing a GitHub release triggers the shared image workflow for `ghcr.io/budget-buddy-org/budget-buddy-web-app`. Manual runs build signed candidates by default. Promoting production tags requires a matching release tag.
+The shared `application` profile creates GitHub releases from commits on `main`. The release tag sets the production image version. Run CI manually with `dry-run-release` enabled to preview the next release. Manual Publish runs build signed candidates by default.
 
 ## Deployment targets
 
