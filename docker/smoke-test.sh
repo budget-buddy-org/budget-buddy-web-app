@@ -18,12 +18,15 @@ version=$(curl --fail --silent --show-error "$url/version.json" | jq -er '.versi
 case "$IMAGE_REF" in
   *@sha256:*)
     expected=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' web-smoke)
-    if [ "$version" != "$expected" ]; then
-      echo "Served version '$version' does not match image version '$expected'" >&2
-      exit 1
-    fi
+    ;;
+  *)
+    expected=$(jq -er '.version' package.json)
     ;;
 esac
+if [ "$version" != "$expected" ]; then
+  echo "Served version '$version' does not match expected version '$expected'" >&2
+  exit 1
+fi
 
 curl --fail --silent "$url/transactions" > /dev/null
 [ "$(docker exec web-smoke id -u)" != '0' ]
