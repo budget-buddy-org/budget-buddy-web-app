@@ -10,7 +10,7 @@ React 19 frontend for the Budget Buddy personal finance app. Features transactio
 
 - Node.js 24.15+ (use `.node-version` to match CI and the Dockerfile default)
 - pnpm 12.18+ (use the `packageManager` pin in `package.json`)
-- A running [budget-buddy-api](../budget-buddy-api/) instance (or `VITE_API_URL` pointed elsewhere)
+- A running [budget-buddy-api](../budget-buddy-api/) instance on port 8080
 - GitHub Packages read access for `@budget-buddy-org/budget-buddy-contracts`
 
 ## Setup
@@ -20,7 +20,7 @@ React 19 frontend for the Budget Buddy personal finance app. Features transactio
 echo "//npm.pkg.github.com/:_authToken=ghp_<your-token>" >> ~/.npmrc
 
 pnpm install
-cp .env.example .env.local   # set VITE_API_URL and OIDC vars
+cp .env.example .env.local   # set OIDC vars and remove any old VITE_API_URL override
 pnpm dev                      # http://localhost:5173
 ```
 
@@ -68,37 +68,17 @@ Runtime configuration is injected via `docker-entrypoint.sh` from environment va
 docker build \
   --secret id=github_token,env=GITHUB_TOKEN \
   -t budget-buddy-web-app .
-
-# Run locally with Docker Compose (app available at http://localhost:3000)
-# VITE_API_URL and OIDC vars are injected into the container at runtime
-GITHUB_TOKEN=$(gh auth token) \
-VITE_API_URL=http://localhost:8080 \
-VITE_OIDC_ISSUER=https://issuer.example.com \
-VITE_OIDC_CLIENT_ID=web-client \
-VITE_OIDC_USER_MANAGEMENT_URL=https://issuer.example.com/ui/console/users/me \
-VITE_OIDC_JWT_AUD=test-audience \
-docker compose up --build
 ```
 
 `VITE_API_URL`, `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID`, and `VITE_OIDC_USER_MANAGEMENT_URL` are injected into the container at runtime — no need to rebuild the image when these values change.
 
 The shared `application` profile creates GitHub releases from commits on `main`. The release tag sets the production image version. Run CI manually with `dry-run-release` enabled to preview the next release. Manual Publish runs build signed candidates by default.
 
-## Deployment targets
+Vite proxies `/v1/` and `/actuator/health` to localhost:8080. Docker deployments need a reverse proxy serving both paths at the web origin.
 
-The app supports two deployment targets in parallel — neither path blocks the other.
+## Deployment
 
-### Cloudflare Pages (managed)
-
-Static `dist/` is served from Cloudflare's edge. Runtime configuration is served by a Pages Function ([functions/config.json.ts](./functions/config.json.ts)) that reads CF environment variables — same shape as the Docker `envsubst` model, no rebuild needed when env values change.
-
-- Required CF Pages env vars (set per Production / Preview environment in the dashboard): `VITE_API_URL`, `VITE_OIDC_ISSUER`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_SCOPES`, `VITE_OIDC_USER_MANAGEMENT_URL`.
-- HTTP headers and SPA fallback come from [public/_headers](./public/_headers) and [public/_redirects](./public/_redirects).
-- The Pages Function is exercised on CF preview deployments; locally, `loadConfig()` falls back to `import.meta.env`, so the Function isn't run during `vite dev` / `vite preview`.
-
-### Self-hosted (Docker on Raspberry Pi)
-
-Multi-stage Docker image published to `ghcr.io/budget-buddy-org/budget-buddy-web-app`, served by nginx with runtime config injected by `docker/docker-entrypoint.sh`. Deployed via `../budget-buddy-deployment/deploy.sh`. See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for the Pi-side environment setup.
+Deploy the web image behind the shared nginx proxy using the [deployment repository](https://github.com/budget-buddy-org/budget-buddy-deployment). Set `VITE_API_URL` to the public web origin without a trailing slash. Cloudflare Pages is retired.
 
 ## Architecture notes
 
