@@ -44,14 +44,7 @@ export async function loadConfig(): Promise<AppConfig> {
     }
   }
 
-  config ??= {
-    VITE_API_URL: import.meta.env.VITE_API_URL ?? 'http://localhost:8080',
-    VITE_OIDC_ISSUER: import.meta.env.VITE_OIDC_ISSUER ?? '',
-    VITE_OIDC_CLIENT_ID: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
-    VITE_OIDC_SCOPES: import.meta.env.VITE_OIDC_SCOPES ?? undefined,
-    VITE_OIDC_USER_MANAGEMENT_URL: import.meta.env.VITE_OIDC_USER_MANAGEMENT_URL ?? undefined,
-  };
-
+  config ??= getConfig();
   return config;
 }
 
@@ -60,14 +53,12 @@ export async function loadConfig(): Promise<AppConfig> {
  * Must be called after loadConfig() has completed.
  */
 export function getConfig(): AppConfig {
-  if (!config) {
-    return {
-      VITE_API_URL: import.meta.env.VITE_API_URL ?? 'http://localhost:8080',
-      VITE_OIDC_ISSUER: import.meta.env.VITE_OIDC_ISSUER ?? '',
-      VITE_OIDC_CLIENT_ID: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
-      VITE_OIDC_SCOPES: import.meta.env.VITE_OIDC_SCOPES ?? undefined,
-      VITE_OIDC_USER_MANAGEMENT_URL: import.meta.env.VITE_OIDC_USER_MANAGEMENT_URL ?? undefined,
-    };
-  }
-  return config;
+  if (config) return config;
+  return {
+    VITE_API_URL: import.meta.env.VITE_API_URL || window.location.origin,
+    VITE_OIDC_ISSUER: import.meta.env.VITE_OIDC_ISSUER ?? '',
+    VITE_OIDC_CLIENT_ID: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
+    VITE_OIDC_SCOPES: import.meta.env.VITE_OIDC_SCOPES ?? undefined,
+    VITE_OIDC_USER_MANAGEMENT_URL: import.meta.env.VITE_OIDC_USER_MANAGEMENT_URL ?? undefined,
+  };
 }

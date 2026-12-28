@@ -10,7 +10,15 @@ import { resolveAppVersion } from './src/lib/app-version.ts';
 const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf-8'));
 const appVersion = resolveAppVersion(process.env.APP_VERSION, process.env.npm_package_version || pkg.version);
 
+const apiTarget = 'http://localhost:8080';
+
 export default defineConfig({
+  server: {
+    proxy: {
+      '/v1/': apiTarget,
+      '^/actuator/health$': apiTarget,
+    },
+  },
   base: '/',
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
