@@ -12,3 +12,15 @@ minimumReleaseAgeExclude:
 overrides:
   'serialize-javascript@<7.0.5': '^7.0.5'
   'workbox-build>glob': '14.0.9'
+
+permissions:
+  '@tanstack/react-router':
+    skills: [router-query]
+  '@tanstack/router-plugin':
+    skills: true
+
+skills:
+  dirs:
+    - .agents/skills
+    - .claude/skills
+    - .github/skills
