@@ -58,15 +58,12 @@ export function buildOidcSettings(
  * Coalesces concurrent silent-renew calls into a single in-flight refresh-token
  * redemption.
  *
- * Zitadel (like most IdPs) rotates the refresh token on every redemption and
- * treats a second redemption of the now-rotated token as token theft, revoking
- * the entire token family. On an iOS PWA cold start several renew triggers can
- * fire at once — the SDK's automaticSilentRenew, the route guard, the API
- * request interceptor and the visibilitychange listener — each calling
- * userManager.signinSilent(). Both react-oidc-context's navigator wrappers and
- * the SDK's SilentRenewService invoke the public instance method, so wrapping it
- * here funnels every path through one redemption. Sequential renews (the normal
- * rotation cycle) are unaffected — only overlapping calls are merged.
+ * With refresh token rotation, redeeming the same token twice can trigger
+ * reuse detection and revoke the entire token family. On an iOS PWA cold
+ * start, the SDK, route guard, API request interceptor and visibilitychange
+ * listener can all call userManager.signinSilent() at once. Both the
+ * react-oidc-context navigator wrappers and the SDK's SilentRenewService
+ * call this method. Sequential renewals are unaffected.
  */
 export function coalesceSilentRenew(userManager: UserManager): void {
   const original = userManager.signinSilent.bind(userManager);
