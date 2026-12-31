@@ -48,7 +48,7 @@ pnpm preview      # Preview production build locally
 
 ## Stack
 
-- **Vite** + **React 19** + **TypeScript** (strict)
+- **Vite** + **React 19** + **TypeScript 7** (strict). Build and type-check use the `typescript7` alias. Keep `typescript` at 6 for `typescript-eslint` until it supports the new compiler API.
 - **TanStack Router v1** — file-based routing
 - **TanStack Query v5** — server state, caching, mutations
 - **react-oidc-context** — OIDC authentication
