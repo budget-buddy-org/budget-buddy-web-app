@@ -6,6 +6,7 @@ import { AuthProvider } from 'react-oidc-context';
 import { client } from './lib/api.ts';
 import { loadConfig } from './lib/config';
 import { logError } from './lib/error-logger';
+import { initFaro } from './lib/faro';
 import { initUserManager, onOidcSigninCallback } from './lib/oidc';
 import { queryClient } from './lib/query-client';
 import { router } from './lib/router';
@@ -33,6 +34,7 @@ if (!rootEl) throw new Error('Root element not found');
 // client with the resolved values, then render the app.
 try {
   const config = await loadConfig();
+  initFaro(config.VITE_FARO_URL);
   client.setConfig({ baseUrl: config.VITE_API_URL });
   // UserManager must be initialised before the first React render so that
   // api.ts interceptors and ProtectedAppLayout can call getUserManager().

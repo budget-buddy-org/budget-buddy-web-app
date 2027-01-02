@@ -29,6 +29,7 @@ Required OIDC environment variables:
 - `VITE_OIDC_ISSUER` — OIDC issuer URL
 - `VITE_OIDC_CLIENT_ID` — frontend SPA client ID
 - `VITE_OIDC_SCOPES` — (optional) space-separated **extra** scopes appended to the OIDC protocol defaults (`openid profile email offline_access`). Use this only when the issuer requires extra scopes for the API audience.
+- `VITE_FARO_URL` — optional public Grafana Cloud Faro collector URL. Use the full SDK URL ending in `/collect/<app-key>`. Leave unset or empty to disable. Production builds report Web Vitals and error source labels only, with anonymous session, browser, OS, origin and release metadata. Never put API credentials here.
 - `VITE_OIDC_USER_MANAGEMENT_URL` — (optional) URL for the identity provider's user management page (e.g. Account Center or Console).
 
 ## Commands
