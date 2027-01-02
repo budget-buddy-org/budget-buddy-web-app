@@ -24,6 +24,7 @@ export function beforeSend({ type, payload, meta }: TransportItem): TransportIte
   const { name, version, os } = meta.browser ?? {};
   const safeMeta = {
     app: meta.app,
+    sdk: meta.sdk && { name: meta.sdk.name, version: meta.sdk.version },
     browser: { name, version, os },
     // Faro consumes the sampling flag after this filter.
     session: meta.session && {
@@ -60,13 +61,18 @@ export function initFaro(url?: string) {
 
 async function startFaro(url: string) {
   try {
-    const { initializeFaro, browserMeta, SessionInstrumentation, WebVitalsInstrumentation } =
-      await import('@grafana/faro-web-sdk');
+    const {
+      initializeFaro,
+      browserMeta,
+      sdkMeta,
+      SessionInstrumentation,
+      WebVitalsInstrumentation,
+    } = await import('@grafana/faro-web-sdk');
     return initializeFaro({
       url,
       app: { name: 'budget-buddy-web-app', version: __APP_VERSION__, environment: 'production' },
       preventGlobalExposure: true,
-      metas: [browserMeta],
+      metas: [browserMeta, sdkMeta],
       instrumentations: [new SessionInstrumentation(), new WebVitalsInstrumentation()],
       sessionTracking: { persistent: false, samplingRate: 1 },
       beforeSend,
