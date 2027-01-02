@@ -7,6 +7,8 @@ allowBuilds:
 # Build-time only; not shipped to users. Drop this once vite-plugin-pwa
 # / workbox-build update their transitive ranges.
 overrides:
+  # Faro's OTLP dependencies require API <1.10.
+  '@opentelemetry/api': '1.9.0'
   'serialize-javascript@<7.0.5': '^7.0.5'
   'workbox-build>glob': '15.0.20'
 

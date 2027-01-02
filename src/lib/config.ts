@@ -1,5 +1,6 @@
 export interface AppConfig {
   VITE_API_URL: string;
+  VITE_FARO_URL?: string;
   VITE_OIDC_ISSUER: string;
   VITE_OIDC_CLIENT_ID: string;
   // Optional space-separated *extra* scopes appended to the OIDC protocol
@@ -35,6 +36,7 @@ export async function loadConfig(): Promise<AppConfig> {
         isSubstituted(runtimeConfig.VITE_OIDC_CLIENT_ID)
       ) {
         config = runtimeConfig as AppConfig;
+        if (!isSubstituted(config.VITE_FARO_URL)) delete config.VITE_FARO_URL;
         console.info('Runtime configuration loaded successfully');
       }
     }
@@ -55,6 +57,7 @@ export async function loadConfig(): Promise<AppConfig> {
 export function getConfig(): AppConfig {
   if (config) return config;
   return {
+    VITE_FARO_URL: import.meta.env.VITE_FARO_URL || undefined,
     VITE_API_URL: import.meta.env.VITE_API_URL || window.location.origin,
     VITE_OIDC_ISSUER: import.meta.env.VITE_OIDC_ISSUER ?? '',
     VITE_OIDC_CLIENT_ID: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
