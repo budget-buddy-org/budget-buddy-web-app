@@ -1,17 +1,17 @@
 import type { TransportItem } from '@grafana/faro-web-sdk';
 
-const sources = [
+const sources = new Set([
   'GlobalError',
   'UnhandledRejection',
   'ErrorBoundary',
   'QueryCache',
   'MutationCache',
   'SilentRenewError',
-];
+]);
 let ready: ReturnType<typeof startFaro> | undefined;
 
 export async function reportError(source?: string) {
-  if (!ready || !source || !sources.includes(source)) return;
+  if (!ready || !source || !sources.has(source)) return;
   try {
     (await ready)?.api.pushError(new Error(source));
   } catch {
@@ -32,7 +32,7 @@ export function beforeSend({ type, payload, meta }: TransportItem): TransportIte
     },
     page: { url: location.origin },
   };
-  if (type === 'exception' && 'value' in payload && sources.includes(payload.value)) {
+  if (type === 'exception' && 'value' in payload && sources.has(payload.value)) {
     const { timestamp, value } = payload;
     return { type, meta: safeMeta, payload: { timestamp, type: 'Error', value } };
   }
