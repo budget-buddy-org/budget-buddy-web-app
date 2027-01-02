@@ -55,7 +55,7 @@ export function beforeSend({ type, payload, meta }: TransportItem): TransportIte
 const collector = /^https:\/\/faro-collector-[a-z0-9-]+\.grafana\.net\/collect\/[a-zA-Z0-9_-]+$/;
 
 export function initFaro(url?: string) {
-  if (!import.meta.env.PROD || !url || !collector.test(url)) return;
+  if (!import.meta.env.PROD || !url || (url !== '/faro' && !collector.test(url))) return;
   ready ??= startFaro(url);
 }
 

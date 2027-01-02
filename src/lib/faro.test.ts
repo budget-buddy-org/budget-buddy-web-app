@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { logError } from './error-logger';
 import { beforeSend, initFaro } from './faro';
 
-const url = 'https://faro-collector-test.grafana.net/collect/test';
+const url = '/faro';
 
 afterEach(() => {
   vi.unstubAllEnvs();

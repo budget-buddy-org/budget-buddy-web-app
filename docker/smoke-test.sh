@@ -12,10 +12,9 @@ trap 'docker logs web-smoke; docker rm --force web-smoke' EXIT
 port=$(docker port web-smoke 80/tcp | awk -F: '{print $NF}')
 url="http://127.0.0.1:$port"
 curl --fail --retry 10 --retry-connrefused --retry-delay 1 "$url/" > /dev/null
-curl --fail --silent "$url/config.json" | jq -e '.VITE_API_URL == "https://api.example.test"'
-
-curl --fail --silent "$url/config.json" | jq -e --arg url "$collector/collect/test" '.VITE_FARO_URL == $url'
-curl --fail --silent --head "$url/" | grep -i '^content-security-policy:' | grep -F "$collector;"
+curl --fail --silent "$url/config.json" | jq -e '.VITE_API_URL == "https://api.example.test" and .VITE_FARO_URL == "/faro"'
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$url/faro")" = 405 ]
+[ "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://other.example' "$url/faro")" = 403 ]
 
 version=$(curl --fail --silent --show-error "$url/version.json" | jq -er '.version | strings')
 [ -n "$version" ]
