@@ -51,5 +51,11 @@ it('sends only sanitized errors through the real SDK', async () => {
   expect(requests.flatMap((r) => r.events ?? [])).toEqual([
     expect.objectContaining({ name: 'session_start' }),
   ]);
-  expect(requests[0].meta.app.version).toBe('1.2.3');
+  const { meta } = requests[0];
+  expect(meta.sdk).toEqual({ name: 'faro-web', version: expect.stringMatching(/^\d+\./) });
+  expect(meta.session.id).toBeTruthy();
+  expect(new Headers(send.mock.calls[0][1]?.headers).get('x-faro-session-id')).toBe(
+    meta.session.id,
+  );
+  expect(meta.app.version).toBe('1.2.3');
 });
